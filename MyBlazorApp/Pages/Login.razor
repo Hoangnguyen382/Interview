@@ -1,0 +1,68 @@
+@page "/login"
+@using MyBlazorApp.Model.DTOs
+@using MyBlazorApp.Service
+@inject UserService UserService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+        <EditForm Model="loginModel" OnValidSubmit="HandleLogin">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="form-group">
+                <label for="email">Email</label>    
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <InputText id="email" @bind-Value="loginModel.Email" class="form-control" placeholder="Nhập email" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock input-icon"></i>
+                    <InputText id="password" type="password" @bind-Value="loginModel.Password" class="form-control" placeholder="Nhập mật khẩu" />
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger text-center">@errorMessage</div>
+            }
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <div class="alert alert-success text-center">@successMessage</div>
+            }
+
+            <div class="remember-me">
+                <InputCheckbox @bind-Value="rememberMe" />
+                <label>Ghi nhớ đăng nhập</label>
+            </div>
+            <br>
+            <button type="submit" class="btn">Đăng nhập</button>
+        </EditForm>
+@code {
+    private LoginDTO loginModel = new();
+    private string? errorMessage;
+    private string? successMessage;
+    private bool rememberMe = false;
+
+    private async Task HandleLogin()
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        var result = await UserService.LoginAsync(loginModel);
+        if (result)
+        {
+            successMessage = "🎉 Đăng nhập thành công!";
+            await Task.Delay(1000);
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            errorMessage = "❌ Sai email hoặc mật khẩu.";
+        }
+    }
+    private async Task TogglePassword()
+    {
+        await JS.InvokeVoidAsync("togglePasswordVisibility");
+    }
+}
